@@ -1,3 +1,5 @@
+#!/usr/bin/env -S npx tsx
+
 import { Worker } from '../src/index.js';
 import stream from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
