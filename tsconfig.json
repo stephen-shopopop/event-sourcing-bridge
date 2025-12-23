@@ -4,7 +4,7 @@
     "outDir": "dist",
     "declaration": true,
     "sourceMap": false,
-    "target": "ES2022",
+    "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "esModuleInterop": true,
@@ -28,7 +28,10 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "checkJs": false,
-    "emitDeclarationOnly": true
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
+    "noEmitOnError": true,
+    "incremental": false
   },
   "exclude": ["dist"]
 }

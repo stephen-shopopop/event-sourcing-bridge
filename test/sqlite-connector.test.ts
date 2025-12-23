@@ -1,5 +1,5 @@
 import { describe, it, type TestContext, beforeEach } from 'node:test';
-import { SQLiteConnector } from '../src/library/sqlite-connector.js';
+import { SQLiteConnector } from '../src/library/sqlite-connector.ts';
 
 describe('SQLiteConnector', { skip: Number.parseInt(process.version.slice(1), 10) < 22 }, () => {
   beforeEach(() => {

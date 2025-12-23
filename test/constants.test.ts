@@ -1,5 +1,5 @@
 import { describe, it, type TestContext } from 'node:test';
-import { SECONDS_TO_MS, DEFAULT_INTERVAL } from '../src/library/constants.js';
+import { SECONDS_TO_MS, DEFAULT_INTERVAL } from '../src/library/constants.ts';
 
 describe('constants', () => {
   describe('SECONDS_TO_MS', () => {

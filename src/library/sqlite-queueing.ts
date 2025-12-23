@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { SQLiteQueueOptions } from './definitions.js';
-import { SQLiteConnector } from './sqlite-connector.js';
+import type { SQLiteQueueOptions } from './definitions.ts';
+import { SQLiteConnector } from './sqlite-connector.ts';
 
 /**
  * The version number of the SQLite cache store implementation.
@@ -8,13 +8,7 @@ import { SQLiteConnector } from './sqlite-connector.js';
  * @constant
  * @type {number}
  */
-const VERSION = 1;
-
-/**
- * Maximum size in bytes for a cache entry (2GB)
- * @constant {number}
- */
-const MAX_ENTRY_SIZE = 2 * 1000 * 1000 * 1000;
+const SCHEMA_VERSION = 1;
 
 export class SQLiteQueueing<_Metadata extends object = Record<PropertyKey, unknown>> {
   /**
@@ -23,40 +17,8 @@ export class SQLiteQueueing<_Metadata extends object = Record<PropertyKey, unkno
    */
   #db: DatabaseSync;
 
-  /**
-   * Creates a new SQLiteQueueing instance.
-   *
-   * @param options - Configuration options for the SQLite queueing
-   * @param options.filename - The filename for the SQLite database
-   * @param options.timeout - The timeout value for database operations
-   * @param options.maxEntrySize - Maximum size of a single cache entry in bytes (must be non-negative integer < 2GB)
-   *
-   * @throws {TypeError} When maxEntrySize is not a non-negative integer or exceeds 2GB
-   * @throws {TypeError} When maxCount is not a non-negative integer
-   *
-   * @remarks
-   * The constructor initializes the SQLite database with the following optimizations:
-   * - WAL journal mode
-   * - NORMAL synchronous mode
-   * - Memory-based temp store
-   * - Database optimization
-   *
-   * It also creates necessary tables and indexes for queue operations and prepares
-   */
   constructor(options: Readonly<SQLiteQueueOptions> = {}) {
-    const { filename, timeout, maxEntrySize } = options;
-
-    if (maxEntrySize !== undefined) {
-      if (typeof maxEntrySize !== 'number' || !Number.isInteger(maxEntrySize) || maxEntrySize < 0) {
-        throw new TypeError('SQLiteQueue options.maxEntrySize must be a non-negative integer');
-      }
-
-      if (maxEntrySize > MAX_ENTRY_SIZE) {
-        throw new TypeError('SQLiteQueue options.maxEntrySize must be less than 2gb');
-      }
-
-      // this.#maxEntrySize = maxEntrySize;
-    }
+    const { filename, timeout } = options;
 
     this.#db = SQLiteConnector.getInstance(filename, timeout).createConnection();
 
@@ -65,18 +27,24 @@ export class SQLiteQueueing<_Metadata extends object = Record<PropertyKey, unkno
       PRAGMA synchronous = NORMAL;
       PRAGMA temp_store = memory;
       PRAGMA optimize;
+      PRAGMA busy_timeout = 5000;
 
-      CREATE TABLE IF NOT EXISTS cache_v${VERSION} (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        key TEXT UNIQUE NOT NULL,
-        value BUF NOT NULL,
-        metadata BLOB NOT NULL,
-        deleteAt INTEGER NOT NULL,
-        cachedAt INTEGER NOT NULL
-      );
+      CREATE TABLE IF NOT EXISTS queue_v${SCHEMA_VERSION} (
+      id TEXT PRIMARY KEY DEFAULT ('m_' || lower(hex(randomblob(16)))),
+      created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ')),
+      updated TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ')),
+      name TEXT NOT NULL CHECK(length(name) <= 255),
+      body BLOB NOT NULL,
+      timeout INTEGER NOT NULL DEFAULT (unixepoch('now','subsec') * 1000) CHECK(timeout >= 0),
+      received INTEGER NOT NULL DEFAULT 0,
+      priority INTEGER NOT NULL DEFAULT 0 CHECK(priority >= 0 AND priority <= 255)
+    ) STRICT;
 
-      CREATE INDEX IF NOT EXISTS idx_cache_v${VERSION}_getValuesQuery ON cache_v${VERSION}(key, deleteAt);
-      CREATE INDEX IF NOT EXISTS idx_cache_v${VERSION}_deleteByUrlQuery ON cache_v${VERSION}(deleteAt);
+    CREATE TRIGGER queue_updated_timestamp AFTER UPDATE ON queue_v${SCHEMA_VERSION} BEGIN
+      UPDATE queue_v${SCHEMA_VERSION} SET updated = strftime('%Y-%m-%dT%H:%M:%fZ') WHERE id = old.id;
+    end;
+
+    CREATE INDEX queue_priority_created_idx ON queue_v${SCHEMA_VERSION} (name, priority desc, created);
     `);
   }
 

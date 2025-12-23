@@ -1,8 +1,8 @@
 import { setTimeout } from 'node:timers/promises';
 import { randomUUID, type UUID } from 'node:crypto';
-import type { WorkerOptions } from './definitions.js';
-import { DEFAULT_INTERVAL } from './constants.js';
-import { channels } from './channels.js';
+import type { WorkerOptions } from './definitions.ts';
+import { DEFAULT_INTERVAL } from './constants.ts';
+import { channels } from './channels.ts';
 import { types } from 'node:util';
 
 /**
@@ -450,6 +450,14 @@ export class Worker {
   #stopping = false;
 
   /**
+   * Worker configuration options passed during construction.
+   *
+   * @private
+   * @readonly
+   */
+  private readonly options: Readonly<WorkerOptions>;
+
+  /**
    * Creates a new Worker instance.
    *
    * The constructor validates all provided options and sets up the worker with
@@ -480,7 +488,9 @@ export class Worker {
    * });
    * ```
    */
-  constructor(private readonly options: Readonly<WorkerOptions>) {
+  constructor(options: Readonly<WorkerOptions>) {
+    this.options = options;
+
     if (options) {
       if (typeof options !== 'object') {
         throw new TypeError('Worker options must be an object');

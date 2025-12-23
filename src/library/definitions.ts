@@ -91,11 +91,9 @@ export type Path = string | Buffer | URL;
  *
  * @interface SQLiteQueueOptions
  * @property {string} [filename] - The name of the SQLite database file - default is ':memory:' for in-memory database
- * @property {number} [maxEntrySize] - Maximum size of a single cache entry in bytes - default is 2GB
  * @property {number} [timeout] - Timeout duration in milliseconds for database operations
  */
 export type SQLiteQueueOptions = {
   filename?: string | undefined;
-  maxEntrySize?: number | undefined;
   timeout?: number | undefined;
 };

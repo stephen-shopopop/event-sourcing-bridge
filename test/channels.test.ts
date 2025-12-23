@@ -1,6 +1,6 @@
 import { describe, it, type TestContext } from 'node:test';
 import diagnostics_channel from 'node:diagnostics_channel';
-import { channels } from '../src/index.js';
+import { channels } from '../src/index.ts';
 
 describe('channels', () => {
   it('should export a frozen object', (t: TestContext) => {

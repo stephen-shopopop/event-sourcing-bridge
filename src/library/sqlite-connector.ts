@@ -1,5 +1,5 @@
 import type { DatabaseSyncOptions, DatabaseSync } from 'node:sqlite';
-import type { Path } from './definitions.js';
+import type { Path } from './definitions.ts';
 import { createRequire } from 'node:module';
 
 /**
@@ -151,10 +151,26 @@ const require = createRequire(import.meta.url);
 export class SQLiteConnector {
   private static _instance: SQLiteConnector;
 
-  private constructor(
-    private readonly path: Path,
-    private readonly timeout?: number
-  ) {}
+  /**
+   * Database file path.
+   *
+   * @private
+   * @readonly
+   */
+  private readonly path: Path;
+
+  /**
+   * Optional timeout value in milliseconds.
+   *
+   * @private
+   * @readonly
+   */
+  private readonly timeout: number | undefined;
+
+  private constructor(path: Path, timeout?: number) {
+    this.path = path;
+    this.timeout = timeout;
+  }
 
   /**
    * Returns the singleton instance of SQLiteConnector.

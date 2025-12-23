@@ -1,5 +1,5 @@
 import { describe, it, type TestContext } from 'node:test';
-import type { WorkerOptions, Path, SQLiteQueueOptions } from '../src/index.js';
+import type { WorkerOptions, Path, SQLiteQueueOptions } from '../src/index.ts';
 
 describe('WorkerOptions type definition', () => {
   it('should accept valid WorkerOptions with all required fields', (t: TestContext) => {
@@ -178,18 +178,6 @@ describe('SQLiteQueueOptions type definition', () => {
     t.assert.equal(options.filename, '/path/to/database.db');
   });
 
-  it('should accept only maxEntrySize', (t: TestContext) => {
-    t.plan(1);
-
-    // Act
-    const options: SQLiteQueueOptions = {
-      maxEntrySize: 1024 * 1024 * 100 // 100MB
-    };
-
-    // Assert
-    t.assert.equal(options.maxEntrySize, 104857600);
-  });
-
   it('should accept only timeout', (t: TestContext) => {
     t.plan(1);
 
@@ -203,18 +191,16 @@ describe('SQLiteQueueOptions type definition', () => {
   });
 
   it('should accept all fields', (t: TestContext) => {
-    t.plan(3);
+    t.plan(2);
 
     // Act
     const options: SQLiteQueueOptions = {
       filename: 'queue.db',
-      maxEntrySize: 2 * 1024 * 1024 * 1024, // 2GB
       timeout: 3000
     };
 
     // Assert
     t.assert.equal(options.filename, 'queue.db');
-    t.assert.equal(options.maxEntrySize, 2147483648);
     t.assert.equal(options.timeout, 3000);
   });
 
@@ -231,31 +217,17 @@ describe('SQLiteQueueOptions type definition', () => {
   });
 
   it('should accept undefined for optional fields', (t: TestContext) => {
-    t.plan(3);
+    t.plan(2);
 
     // Act
     const options: SQLiteQueueOptions = {
       filename: undefined,
-      maxEntrySize: undefined,
       timeout: undefined
     };
 
     // Assert
     t.assert.equal(options.filename, undefined);
-    t.assert.equal(options.maxEntrySize, undefined);
     t.assert.equal(options.timeout, undefined);
-  });
-
-  it('should accept zero as maxEntrySize', (t: TestContext) => {
-    t.plan(1);
-
-    // Act
-    const options: SQLiteQueueOptions = {
-      maxEntrySize: 0
-    };
-
-    // Assert
-    t.assert.equal(options.maxEntrySize, 0);
   });
 
   it('should accept zero as timeout', (t: TestContext) => {
@@ -268,17 +240,5 @@ describe('SQLiteQueueOptions type definition', () => {
 
     // Assert
     t.assert.equal(options.timeout, 0);
-  });
-
-  it('should accept large maxEntrySize values', (t: TestContext) => {
-    t.plan(1);
-
-    // Act - 10GB
-    const options: SQLiteQueueOptions = {
-      maxEntrySize: 10 * 1024 * 1024 * 1024
-    };
-
-    // Assert
-    t.assert.equal(options.maxEntrySize, 10737418240);
   });
 });

@@ -2,8 +2,8 @@ import { describe, it, type TestContext, mock } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { setTimeout as setTimeoutCb } from 'node:timers';
 import diagnostics_channel from 'node:diagnostics_channel';
-import { Worker } from '../src/library/worker.js';
-import type { WorkerOptions } from '../src/library/definitions.js';
+import { Worker } from '../src/library/worker.ts';
+import type { WorkerOptions } from '../src/library/definitions.ts';
 
 /**
  * Test timing constants for consistent and optimized test execution

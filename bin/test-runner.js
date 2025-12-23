@@ -126,7 +126,7 @@ try {
       );
     }
 
-    process.exit = 0;
+    process.exitCode = 0;
   });
 
   // Pipe the test stream to the selected reporter
@@ -138,7 +138,7 @@ try {
     stream.compose(githubReporter).pipe(process.stdout);
   }
 
-  process.exit = 0;
+  process.exitCode = 0;
 } catch (err) {
   console.error(err);
 
