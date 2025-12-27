@@ -31,7 +31,8 @@
     "emitDeclarationOnly": true,
     "allowImportingTsExtensions": true,
     "noEmitOnError": true,
-    "incremental": false
+    "incremental": false,
+    "noEmit": true
   },
   "exclude": ["dist"]
 }

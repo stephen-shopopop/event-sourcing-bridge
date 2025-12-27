@@ -1,6 +1,8 @@
+#!/usr/bin/env -S node
+
 import { setTimeout } from 'node:timers/promises';
 import { bench, group, run } from 'mitata';
-import { Worker } from '../src/library/worker.js';
+import { Worker } from '../src/library/worker.ts';
 
 /**
  * Benchmark suite for Worker class

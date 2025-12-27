@@ -55,7 +55,7 @@
   "scripts": {
     "test": "tsc --pretty --noEmit && npx tsx ./bin/test-runner.js **/*.test.ts -C",
     "coverage": "c8 --reporter=lcov --reporter=text --reporter=html npm run test",
-    "bench": "npx tsx bench/worker.bench.ts",
+    "bench": "node bench/worker.bench.ts",
     "build": "tsup-node",
     "lint": "biome lint .",
     "format": "biome lint --write . && biome format --write .",
